@@ -775,9 +775,22 @@ function Episode8Trigger(region, character)
     // UGHHHHHHHHHHHHHH the game does not make this easy to check
     // I've spent several hours down this rabbit hole
     // (Ending isn't stored anywhere besides a once-off "you got it at some point" bool :()
-    event_time_ptr = dword(0x43285C)
-    event_time = ResolvePointer(event_time_ptr, [0xAC], float)
-    event_time_paused = ResolvePointer(event_time_ptr, [0x80]) == 8
+    
+    // NOTE: Second try at this. This utilizes a pointer comparison to the cutscene event script function,
+    // (these are also fixed addresses, not dynamic) so it should finally stop haunting me.
+    event_ptr = {
+        EU: dword(0x4327a4),
+        JP: dword(0x42e7a4),
+    }
+    event_failed = {
+      EU: ResolvePointer(event_ptr[EU], [0x1C, 0x14], dword) == 0x1FA0F60,
+      JP: ResolvePointer(event_ptr[JP], [0x1C, 0x14], dword) == 0x1F9CF60,
+    }
+    event_man_ptr = {
+        EU: dword(0x43285c),
+        JP: dword(0x42e85c),
+    }
+    event_time = ResolvePointer(event_man_ptr[region], [0xAC], float)
     
     no_ending_6_check = (
         disable_when(
@@ -785,17 +798,16 @@ function Episode8Trigger(region, character)
             IsRegion(region) &&
             // We're on episode 8
             EpisodeID[region] == 8 &&
-            // The event timer expired (you didn't reach the heli :()
-            !IsNULL(event_time_ptr) &&
-            // bruh they zero event_time out right *BEFORE* deallocating the pointer! Why???
-            tally(2, event_time_paused && event_time == 0.0),
+            // Event says we're dead
+            !IsNULL(event_ptr[region]) &&
+            event_failed[region],
             
                   // Correct region
             until=IsRegion(region) &&
                   // We're so back (on episode 8!)
                   EpisodeID[region] == 8 &&
                   // You're giving us more time? How gracious, game
-                  !IsNULL(event_time_ptr) &&
+                  !IsNULL(event_man_ptr[region]) &&
                   event_time > 0.0
         )
     )
