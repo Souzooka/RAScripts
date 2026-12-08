@@ -319,7 +319,7 @@ achievement(
     points = 25,
     id = 246327,
     badge = "273116",
-    trigger = difficulty() == HARD && final_objective_completed(OBJ_OIL_RIG_9_1)
+    trigger = difficulty() == HARD && final_objective_completed(OBJ_OIL_RIG_9_2)
 )
 
 achievement(
@@ -328,7 +328,7 @@ achievement(
     points = 50,
     id = 246328,
     badge = "273117",
-    trigger = difficulty() == EXTREME && final_objective_completed(OBJ_OIL_RIG_9_1)
+    trigger = difficulty() == EXTREME && final_objective_completed(OBJ_OIL_RIG_9_2)
 )
 
 // The heliport script (level 3303) adds objective 637 when the player arrives for the boss fight;
